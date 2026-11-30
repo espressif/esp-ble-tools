@@ -4,7 +4,7 @@
 
 > **优先 USB 直连。** 确认目标板有对应的 USB 插座，或能通过引出的 D+、D− 和 GND 接入 USB，且固件支持所选的 USB OTG 或 USJ 输出。直连条件不具备时，再选择 SPI Bridge 或 UART。
 
-工具下载：[BLE Log Console 稳定版发布页][ble-log-console] · [BLE Log 配置助手稳定版发布页][ble-log-config-assistant]。电脑端录制操作参照 [Console 使用指南](Console-User-Guide-CN.md)。
+**推荐从 ESP-IDF 一键启动：** 在蓝牙工程根目录下运行 `idf.py ble-log-config-assistant`（配置固件）和 `idf.py ble-log-console`（录制日志），即可自动拉取并启动最新稳定版。环境不便时也可手动下载：[BLE Log Console 稳定版][ble-log-console] · [BLE Log 配置助手稳定版][ble-log-config-assistant]。电脑端录制操作参照 [Console 使用指南](Console-User-Guide-CN.md)。
 
 本文用于根据实际硬件和资源占用，确定一套可用的 BLE Log sdkconfig 及配套接线。以现有工程的 sdkconfig 为基础，逐项确定传输方式、端口、GPIO 和速率，再通过试录验证。配置项是否可用取决于目标芯片和 SDK 版本。
 
@@ -22,14 +22,14 @@
 
 ### 简化配置：使用 BLE Log 配置助手（推荐）
 
-选定外设后，可在工程的 **ESP-IDF 终端**中运行交互式向导，代替手动逐项修改 Kconfig：
+选定外设后，推荐直接在工程的 **ESP-IDF 终端**中通过一条命令启动配置向导，免去手动下载和逐项查找 Kconfig：
 
-1. 在 Windows x64 或 Ubuntu x86-64 的 ESP-IDF 终端中，进入已启用蓝牙的工程根目录。首次配置工程时，先运行 `idf.py reconfigure` 生成 `sdkconfig`。
-2. 运行 `idf.py ble-log-config-assistant`，助手会打开当前工程。如果 ESP-IDF 没有这条命令，可从[稳定版发布页][ble-log-config-assistant]下载助手，在同一终端启动并选择工程目录（Linux 首次运行需先执行 `chmod +x`）。
-3. 在向导中选择所用的外设接口（USB OTG / USJ / SPI Bridge / UART），核对变更预览后点击 **应用配置（Apply configuration）**：
+1. 在 Windows x64 或 Ubuntu x86-64 的 ESP-IDF 终端中进入已启用蓝牙的工程根目录（尚未生成 `sdkconfig` 的新工程先运行一次 `idf.py reconfigure`）。
+2. 运行 `idf.py ble-log-config-assistant`，命令会自动按需下载最新稳定版并直接打开当前工程。若当前 ESP-IDF 暂未内置该命令，可从[稳定版发布页][ble-log-config-assistant]手动下载助手，在同一终端启动并选择工程目录（Linux 首次运行需先执行 `chmod +x`）。
+3. 在向导中选择所用的外设接口（USJ / USB OTG / SPI Bridge / UART），核对变更预览后点击 **应用配置（Apply configuration）**：
    - 工具会自动处理联动配置（如 UART 启用精简日志、USJ 关闭第二控制台、SPI 检查重复引脚、USB OTG 提示添加 TinyUSB 依赖）。
    - 保存前自动将原配置备份为 `sdkconfig.bak.*`，并保留工程其余配置与注释。
-4. 按原有流程编译并烧录固件，接好设备后运行 `idf.py ble-log-console` 或打开已下载的 Console，进入 [采集验证](#verification)。
+4. 执行 `idf.py build flash` 编译烧录，完成接线后运行 `idf.py ble-log-console`（或打开独立版 Console），进入 [采集验证](#verification)。
 
 > 若不便运行该工具，或需确认硬件接线要求与具体配置宏说明，请继续阅读下方对应章节。
 
@@ -77,7 +77,7 @@
 
 ### 1.3 连接工具
 
-编译、烧录后，用数据线连接对应原生 USB 口，在 BLE Log Console 中选择 **USB**，再选标有 **USJ** 或 **USB OTG** 的端口。
+编译、烧录后，用数据线连接对应原生 USB 口，运行 `idf.py ble-log-console`（或打开独立版 Console），选择 **USB**，再选标有 **USJ** 或 **USB OTG** 的端口。
 
 **下一步：[采集验证](#verification)。**
 
@@ -117,7 +117,7 @@ SPI 带宽更充足，适合采集较大量的日志，便于快速定位问题�
 
 ### 2.3 连接工具
 
-编译、烧录后，电脑端选择 **SPI Bridge**。Bridge 准备步骤参照 [Console 使用指南](Console-User-Guide-CN.md#3-spi-bridge-模式)。
+编译、烧录后，运行 `idf.py ble-log-console`（或打开独立版 Console）并选择 **SPI Bridge**。Bridge 准备步骤参照 [Console 使用指南](Console-User-Guide-CN.md#3-spi-bridge-模式)。
 
 **下一步：[采集验证](#verification)。**
 
@@ -168,7 +168,7 @@ BLE Log 建议优先使用 `3000000` 波特率，以便传输更多日志。这�
 
 ### 3.3 连接工具
 
-编译、烧录后，关闭占用该端口的串口监视器，在 BLE Log Console 中选择 **UART** 和对应端口，波特率与固件一致。调整速率后重新试录。
+编译、烧录后，关闭占用该端口的串口监视器，运行 `idf.py ble-log-console`（或打开独立版 Console），选择 **UART** 和对应端口，波特率与固件保持一致。调整速率后需重新试录。
 
 **下一步：[采集验证](#verification)。**
 

@@ -4,30 +4,39 @@
 
 BLE Log Console 是一个用于实时接收、显示和保存 ESP BLE 日志的电脑端工具。
 
-**推荐 USB 直连。** 若目标板引出了原生 USB 口，且固件支持 USB OTG 或 USJ，用一根数据线即可录制。
+> **推荐直接从 ESP-IDF 终端一键启动：** 在已启用蓝牙的工程根目录下，无需手动找包下载，直接运行两条 `idf.py` 命令即可完成「固件配置 → 烧录 → 日志录制」全流程（自动联网检查并拉取最新稳定版）：
+> ```bash
+> idf.py ble-log-config-assistant   # 1. 向导式配置固件 BLE Log 输出（自动备份原 sdkconfig）
+> idf.py build flash                # 2. 编译并烧录固件
+> idf.py ble-log-console            # 3. 启动 BLE Log Console 录制日志
+> ```
+
+**硬件连接建议优先选 USB 直连：** 若目标板引出了芯片原生 USB 口，且固件支持 USJ 或 USB OTG，一根 USB 数据线即可高速录制完整日志。
 
 | 连接方式 | 工具中如何选择 |
 | --- | --- |
-| USB 直连 | 选 **USB**，再选 **USB OTG**（固件 TinyUSB CDC）或 **USJ**（内置 USB Serial/JTAG）。无需设置波特率。 |
+| USB 直连 | 选 **USB**，再选 **USJ**（内置 USB Serial/JTAG，优先推荐）或 **USB OTG**（固件 TinyUSB CDC）。无需设置波特率。 |
 | SPI Bridge | 目标板 SPI 接独立 Bridge，选 **SPI Bridge** 和 Bridge 端口。 |
 | UART | 选 **UART**、转串口端口和固件使用的波特率。 |
+
+## 从 ESP-IDF 启动（推荐）
+
+在 **Windows x64** 或 **Ubuntu x86-64** 上打开 ESP-IDF 终端，进入已启用蓝牙的工程根目录即可按需运行：
+
+| 使用场景 | 命令 | 说明 |
+| --- | --- | --- |
+| 配置固件的 BLE Log 输出 | `idf.py ble-log-config-assistant` | 自动打开当前工程，联动校验引脚、依赖与配置宏 |
+| 从已烧录的设备录制日志 | `idf.py ble-log-console` | 启动交互式接收与录制界面 |
+
+每次运行都会自动检查线上稳定版，首次使用或有更新时按需下载到工程根目录并直接启动。
+
+**独立下载方式（备选）：** 若采集电脑未安装 ESP-IDF（仅连接已烧录板卡录日志），或当前 ESP-IDF 版本暂未内置上述子命令，可直接下载独立可执行程序运行：[BLE Log 配置助手稳定版](https://github.com/espressif/esp-ble-tools/releases/tag/ble_log_config_assistant_stable) · [BLE Log Console 稳定版](https://github.com/espressif/esp-ble-tools/releases/tag/ble_log_console_stable)。
 
 ## 支持平台
 
 - Windows（`x86_64`）
 - Linux（`x86_64`）
 - macOS（`x86_64`、`arm64`，通过源码运行）
-
-## 从 ESP-IDF 启动
-
-在 Windows x64 或 Ubuntu x86-64 上，打开 ESP-IDF 终端，进入已启用蓝牙的工程根目录，按当前任务运行一条命令。
-
-| 要做什么 | 命令 |
-| --- | --- |
-| 配置固件的 BLE Log 输出 | `idf.py ble-log-config-assistant` |
-| 从已烧录的设备录制日志 | `idf.py ble-log-console` |
-
-每次启动会联网检查稳定版，按需下载到工程根目录并启动。如果所用 ESP-IDF 没有这些命令，可手动下载[配置助手](https://github.com/espressif/esp-ble-tools/releases/tag/ble_log_config_assistant_stable)或 [Console](https://github.com/espressif/esp-ble-tools/releases/tag/ble_log_console_stable)。
 
 ## 使用文档
 
@@ -85,8 +94,8 @@ cd <ble_log_console 源码目录>
 | `logs/` | 默认日志保存目录，运行后自动创建 |
 
 > 注意：
-> - 普通用户推荐优先使用打包好的可执行程序。
-> - 源码启动主要用于本地调试、临时修改工具逻辑或验证新功能。
+> - 日常录制日志推荐直接通过 `idf.py ble-log-console` 或独立打包版可执行程序启动。
+> - 源码启动主要用于本地调试、临时修改工具逻辑或验证新功能（以及在 macOS 上运行）。
 
 
 ### 源码使用

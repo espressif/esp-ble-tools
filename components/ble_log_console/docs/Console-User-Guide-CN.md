@@ -5,9 +5,11 @@
 
 ## 简介
 
-BLE Log Console 用于在电脑端实时接收、查看并保存 ESP 设备的 BLE 日志。录制期间可实时观察 Host、HCI 和串口日志输出；停止录制后，工具会在保存目录生成原始数据（`.bin`）、解码后的日志文件及录制质量报告。
+BLE Log Console 用于在电脑端实时接收、录制、查看并保存 ESP 设备的 BLE 日志。录制期间可实时观察 Host、HCI 和串口日志输出；停止录制后，工具会在保存目录生成原始数据（`.bin`）、解码后的日志文件及录制质量报告。
 
-[下载 BLE Log Console (Windows / Linux)](https://github.com/espressif/esp-ble-tools/releases/tag/ble_log_console_stable)
+> **推荐在 ESP-IDF 终端一键启动（免手动下载）：** 在 Windows 或 Ubuntu 的 BLE 工程根目录下，运行 `idf.py ble-log-config-assistant` 即可引导完成固件配置，编译烧录后再运行 `idf.py ble-log-console` 即可启动录制（首次运行或有新版本时会自动下载最新稳定版）。
+>
+> **独立运行包下载（备选）：** 仅连接已烧录设备录日志、未安装 ESP-IDF，或当前 ESP-IDF 暂未内置上述命令时，可手动下载：[BLE Log Console](https://github.com/espressif/esp-ble-tools/releases/tag/ble_log_console_stable) · [BLE Log 配置助手](https://github.com/espressif/esp-ble-tools/releases/tag/ble_log_config_assistant_stable)
 
 ## 0. 准备工作
 
@@ -28,33 +30,42 @@ BLE Log Console 用于在电脑端实时接收、查看并保存 ESP 设备的 B
 
 ### 第二步：配置并烧录固件（推荐使用配置助手）
 
-- **板上固件已开启对应输出？** 按接线图连好设备后，直接跳到[第三步：录制日志](#step-3-record)。
-- **需要修改工程配置？** 使用 BLE Log 配置助手。
-  1. 在 Windows x64 或 Ubuntu x86-64 的 ESP-IDF 终端中，进入已启用蓝牙的工程根目录，运行 `idf.py ble-log-config-assistant`。助手会打开当前工程。如果 ESP-IDF 没有这个命令，可[下载配置助手](https://github.com/espressif/esp-ble-tools/releases/tag/ble_log_config_assistant_stable)，在同一终端启动并选择工程目录。
-  2. 选择第一步确定的外设（USB OTG / USJ / SPI Bridge / UART）——助手会确定需要修改的配置项。
-  3. 核对预览变更后点击 **应用配置（Apply configuration）**（原配置会自动备份），然后按原有流程编译、烧录。
+- **板上固件已配置 BLE Log 模块？** 根据不同外设连好设备后，直接跳到[第三步：录制日志](#step-3-record)。
+- **需要修改工程配置？推荐用 `idf.py ble-log-config-assistant` 一键向导完成**，免去进 `menuconfig` 逐项查找宏：
+  1. 在 ESP-IDF 终端中进入已启用蓝牙的工程根目录（尚未生成 `sdkconfig` 的新工程先执行一次 `idf.py reconfigure`），运行：
+     ```bash
+     idf.py ble-log-config-assistant
+     ```
+     命令会自动拉取最新稳定版配置助手并打开当前工程。若当前版本 ESP-IDF 暂未包含该命令，可手动[下载配置助手](https://github.com/espressif/esp-ble-tools/releases/tag/ble_log_config_assistant_stable)，在同一终端启动并选择工程目录（Linux 首次运行需 `chmod +x`）。
+  2. 选择第一步确定的外设（USJ / USB OTG / SPI Bridge / UART），助手会自动联动处理相关配置与冲突校验。
+  3. 核对变更预览后点击 **应用配置（Apply configuration）**（原文件自动备份为 `sdkconfig.bak.*`），随后执行 `idf.py build flash` 编译烧录。
 - 若环境不便运行配置助手，可点击第一步表格右侧的“固件配置”链接查看手动配置步骤。
 
 <a id="step-3-record"></a>
 
 ### 第三步：录制日志
 
-按所选方案完成固件烧录和硬件接线后，即可进入第 1 章：[启动 Console 并连接端口](#1-首次运行与录制) → [确认数据正常接收后复现问题](#122-确认日志正在正常接收) → [停止录制并检查质量报告](#13-结束录制并检查结果)。
+固件烧录并接好设备后，在工程终端运行 `idf.py ble-log-console`（或打开独立版 Console）即可开始录制：[启动 Console 并连接端口](#1-首次运行与录制) → [确认数据正常接收后复现问题](#122-确认日志正在正常接收) → [停止录制并检查质量报告](#13-结束录制并检查结果)。
 
 ## 1. 首次运行与录制
 
+<a id="11-下载并启动-console"></a>
+
 ### 1.1 启动 Console
 
-先关闭占用目标端口的串口监视器。在 Windows x64 或 Ubuntu x86-64 的 ESP-IDF 终端中，进入已启用蓝牙的工程根目录，运行：
+启动前，请先关闭占用目标端口的其他串口监视器（如 `idf.py monitor`）。
 
-```bash
-idf.py ble-log-console
-```
+- **方式一：从 ESP-IDF 终端直接启动（推荐）**
+  在已启用蓝牙的工程根目录下运行：
+  ```bash
+  idf.py ble-log-console
+  ```
+  该命令会自动联网检查最新稳定版，按需下载到工程根目录后直接启动 Console，无需手动找包。
 
-命令会联网检查稳定版，按需下载到工程根目录，然后启动 Console。如果手边只有已烧录的板子，或所用 ESP-IDF 没有这条命令，可从[稳定版发布页](https://github.com/espressif/esp-ble-tools/releases/tag/ble_log_console_stable)下载后直接运行：
-
-- **Windows 10 及以上：** 双击 `ble_log_console_windows_v1.1.1.exe`。
-- **Ubuntu 22.04 及以上：** 在工具目录运行 `chmod +x ./ble_log_console_ubuntu_v1.1.1`，然后运行 `./ble_log_console_ubuntu_v1.1.1`。
+- **方式二：直接运行独立可执行文件（备选）**
+  若手边只有已烧录的开发板（电脑未装 ESP-IDF），或所用 ESP-IDF 暂未提供上述命令，可从[稳定版发布页](https://github.com/espressif/esp-ble-tools/releases/tag/ble_log_console_stable)下载后直接运行：
+  - **Windows 10 及以上：** 双击 `ble_log_console_windows_v1.1.1.exe`。
+  - **Ubuntu 22.04 及以上：** 在工具目录执行 `chmod +x ./ble_log_console_ubuntu_v1.1.1`，再运行 `./ble_log_console_ubuntu_v1.1.1`。
 
 ### 1.2 开始录制
 
@@ -74,7 +85,7 @@ idf.py ble-log-console
    - [USB 直连](#usb-direct)：选 **USB**，再选与固件一致的 **USB OTG** 或 **USJ** 端口（无需设置波特率）。
    - [SPI 转发模式](#3-spi-bridge-模式)：选 **SPI Bridge** 及对应端口。
    - [UART 模式](#4-uart-模式)：选 **UART** 及对应端口，并将波特率设为与固件一致。
-2. 选择可写的 **保存目录（Save to）**。若需解码压缩 Host 日志，在 **Database** 中选择本次固件编译生成的数据库目录（默认位于固件工程的 `build/ble_log/ble_log_database/`，内含 `BLE_HOST_logs.json`）。留空不影响原始数据录制，仅跳过压缩 Host 文本解码。
+2. 选择可写的 **保存目录（Save to）**，工具录制的产物会放在这个目录下。若需查看 Host 日志，在 **Database** 中选择本次固件编译生成的数据库目录（默认位于固件工程的 `build/ble_log/ble_log_database/`，内含 `BLE_HOST_logs.json`）。留空不影响原始数据录制，仅跳过压缩 Host 文本解码。
    > 工具会自动记住上次使用的目录；首次启动时若当前工作目录下存在 `ble_log_database/` 或 `BLE_HOST_logs.json`，也会自动填入。
 3. 按需勾选 **实时显示（Live display）**（仅 UART 模式默认勾选 **Console**，**Host** 和 **HCI** 默认关闭；此项仅控制屏幕显示，不影响数据保存），然后点击 **连接（Connect）** 开始录制。
 
@@ -95,7 +106,7 @@ idf.py ble-log-console
 - **RX 增加，但 Frames 不增加：** 检查接收方式、UART 波特率是否与固件配置一致。
 - **持续提示纯文本（PLAIN TEXT）或无普通日志帧：** 检查固件是否已启用 BLE Log 并输出到所选端口。
 
-> `Frames` 也包含固件状态帧，计数增加不代表一定录到了业务日志，提交前仍需查看质量报告。若出现保存失败提示，请先处理磁盘存储问题再重新录制。
+> `Frames` 也包含周期传输的固件状态帧，计数增加不代表一定录到了业务日志，提交前仍需查看质量报告。若出现保存失败提示，请先处理磁盘存储问题再重新录制。
 
 <a id="console-log-files"></a>
 
@@ -144,7 +155,7 @@ idf.py ble-log-console
 | 文件 | 说明 |
 | --- | --- |
 | `.bin` 和 `_report.txt` | **必要。** 同次录制的原始数据和质量报告；若录制较大自动拆分，请附上全部 `part` 分片。 |
-| `<录制名>_database/` | **必要** 停止录制后工具会在后台自动复制 `*_logs.json` 到该目录；**打包前请保持 Console 打开并保留原目录**，待报告底部显示副本路径后再一并打包。 |
+| `<录制名>_database/` | **必要。** 停止录制后工具会在后台自动复制 `*_logs.json` 到该目录；**打包前请保持 Console 打开并保留原目录**，待报告底部显示副本路径后再一并打包。 |
 | `_console.log` | **按需提供。** 若问题涉及设备启动信息、崩溃打印或串口输出，请一并附上。 |
 
 **2. 供本地自行查看的解析文件（按实际收到的日志类型自动生成）**
@@ -170,14 +181,14 @@ idf.py ble-log-console
 **接 Native USB，UART 口留空。** 图中是双接口示意板。请对照板上丝印和原理图，连接至芯片原生 USB 外设对应的接口。
 
 > 注意：
-> - 有板载 USB 插座时，请使用支持数据传输的 USB 线。若仅引出排针或测试点，请按原理图确认所选外设的 D+、D−，连接 D+、D− 和 GND（供电与 VBUS 按板卡设计处理）。接在板载 USB 转串口芯片上的插座仅用于 UART 模式。
-> - USB OTG 与 USJ 使用不同的芯片外设。虽然接线示意图相同，但并非所有芯片都同时支持两种模式，同一块板上的插座也可能不同。
+> - 有板载 USB 接口时，请使用支持数据传输的 USB 线。若仅引出 GPIO，请按原理图确认所选外设的 D+、D−，连接 D+、D− 和 GND（供电与 VBUS 按板卡设计处理）。
+> - USB OTG 与 USJ 使用不同的芯片外设。虽然接线示意图相同，但并非所有芯片都同时支持两种模式，同一块板上的接口也可能不同。
 
 <a id="21-选择-usb-output-还是-usj"></a>
 
 ### 2.1 选择 USB OTG 还是 USJ
 
-板上引出 USJ 时优先选 USJ。下表列出各芯片支持的方式。Console 中统一先选 **USB**，再选标有 **USB OTG** 或 **USJ** 的端口。
+下表列出各芯片支持的方式。Console 中统一先选 **USB**，再选标有 **USB OTG** 或 **USJ** 的端口。
 
 | 芯片 | USB OTG（最高总线速率） | USJ（最高总线速率） |
 | --- | --- | --- |
@@ -194,24 +205,24 @@ idf.py ble-log-console
 
 ### 2.2 USJ 固件配置
 
-**推荐在 ESP-IDF 终端运行 [BLE Log 配置助手](#firmware-assistant) 自动完成配置**；若手动修改，按以下步骤操作：
+**推荐在工程根目录运行 `idf.py ble-log-config-assistant`（[配置助手](#firmware-assistant)）自动完成配置**；若手动修改，按以下步骤操作：
 
 - 在现有工程中开启 `CONFIG_BLE_LOG_ENABLED=y`，并设置：
-    - `CONFIG_ESP_CONSOLE_SECONDARY_NONE=y`（主控制台保留在默认 UART0 等其他通道，不开启 `CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG`）
+  - `CONFIG_ESP_CONSOLE_SECONDARY_NONE=y`（主控制台保留在默认 UART0 等其他通道，不开启 `CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG`）
   - `CONFIG_BLE_LOG_PRPH_USB_SERIAL_JTAG=y`
 - 用 USB 数据线将芯片原生 USJ 口连接至电脑。
 - 编译并烧录固件。
 
 > 配置说明：
 > - 若 `CONFIG_BLE_LOG_PRPH_USB_SERIAL_JTAG` 在配置中不可见，请确认当前芯片与 ESP-IDF 支持 USJ，保持 `CONFIG_USJ_ENABLE_USB_SERIAL_JTAG=y`，且没有主控制台、`esp_trace` 或 OpenThread RCP 占用该端口（详见[配置指南](Config-Guide-CN.md#usj)）。
-> - 连接电脑后，USJ 端口的 USB ID 为 `303A:1001`。
+> - 固件启动 BLE Log 后，电脑端会出现对应的 USJ 端口（USB ID 为 `303A:1001`）。
 
 <a id="22-usb-output-固件配置"></a>
 <a id="22-usb-otg-固件配置"></a>
 
 ### 2.3 USB OTG 固件配置
 
-**推荐在 ESP-IDF 终端运行 [BLE Log 配置助手](#firmware-assistant) 自动添加依赖并完成配置**；若手动修改，按以下步骤操作：
+**推荐在工程根目录运行 `idf.py ble-log-config-assistant`（[配置助手](#firmware-assistant)）自动添加依赖并完成配置**；若手动修改，按以下步骤操作：
 
 - 若工程尚未引入 TinyUSB，先在工程根目录执行 `idf.py add-dependency "espressif/esp_tinyusb^2.0.0"`。
 - 在现有工程中开启 `CONFIG_BLE_LOG_ENABLED=y`，并设置：
@@ -225,7 +236,7 @@ idf.py ble-log-console
 
 ### 2.4 在 PC 端启动应用
 
-用数据线连接对应的原生 USB 口，在 Console 中选 **USB → USJ** 或 **USB → USB OTG**。[返回「选择模式和端口」，继续录制](#select-port)。
+用数据线连接对应的原生 USB 口，在 Console 中选 **USB** 模式。[跳转查看录制细节说明](#select-port)。
 
 ## 3. SPI Bridge 模式
 
@@ -250,7 +261,7 @@ SPI Bridge 用于将目标设备输出的 SPI 日志转发到电脑，目前使�
 
 ### 3.1 固件配置
 
-**推荐在 ESP-IDF 终端运行 [BLE Log 配置助手](#firmware-assistant) 填写引脚并自动校验冲突**；若手动修改，按以下步骤操作：
+**推荐在工程根目录运行 `idf.py ble-log-config-assistant`（[配置助手](#firmware-assistant)）填写引脚并自动校验冲突**；若手动修改，按以下步骤操作：
 
 - 在现有工程中开启 `CONFIG_BLE_LOG_ENABLED=y`，并设置：
   - `CONFIG_BLE_LOG_PRPH_SPI_MASTER_DMA=y`
@@ -266,7 +277,7 @@ SPI Bridge 用于将目标设备输出的 SPI 日志转发到电脑，目前使�
 
 ### 3.2 在 PC 端启动应用
 
-[返回「选择模式和端口」，继续录制](#select-port)。
+将 SPI Bridge 连接电脑，在 Console 中选 **SPI Bridge** 模式。[跳转查看录制细节说明](#select-port)。
 
 ## 4. UART 模式
 
@@ -280,7 +291,7 @@ SPI Bridge 用于将目标设备输出的 SPI 日志转发到电脑，目前使�
 
 ### 4.1 固件配置
 
-**推荐在 ESP-IDF 终端运行 [BLE Log 配置助手](#firmware-assistant) 自动开启精简日志并配置串口**；若手动修改，按以下步骤操作：
+**推荐在工程根目录运行 `idf.py ble-log-config-assistant`（[配置助手](#firmware-assistant)）自动开启精简日志并配置串口**；若手动修改，按以下步骤操作：
 
 - 在现有工程中开启 `CONFIG_BT_LOG_CRITICAL_ONLY=y`（启用精简日志模式以适配 UART 带宽，同时自动开启 `CONFIG_BLE_LOG_ENABLED`），并设置：
   - `CONFIG_BLE_LOG_PRPH_UART_DMA=y`
@@ -296,11 +307,11 @@ SPI Bridge 用于将目标设备输出的 SPI 日志转发到电脑，目前使�
 
 ### 4.2 在 PC 端启动应用
 
-[返回「选择模式和端口」，继续录制](#select-port)。
+将串口连接电脑，在 Console 中选 **UART** 模式并设置一致的波特率。[跳转查看录制细节说明](#select-port)。
 
 ## 5. 可选：从源码运行 Console
 
-**使用下载版录制日志的用户可以跳过本章。** 按[首次运行与录制](#1-首次运行与录制)启动工具即可。需要调试 Console、修改代码或验证源码中的新功能时，再按以下步骤准备开发环境。
+**通过 `idf.py ble-log-console` 或独立运行包录制日志的用户可以跳过本章。** 按[首次运行与录制](#1-首次运行与录制)启动 Console 即可。需要调试 Console、修改代码、验证新功能或在 macOS 上运行时，再按以下步骤准备开发环境。
 
 ### 5.1 准备源码
 
@@ -320,13 +331,13 @@ cd <ble_log_console 源码目录>
 .\install.bat
 ```
 
-安装完成后启动工具：
+安装完成后启动 Console：
 
 ```bat
 .\run.bat
 ```
 
-也可以通过参数直接选择录制方式（`usb` 为 USB OTG，`usj` 为 USB Serial/JTAG）：
+也可以通过命令行参数直接指定接收方式和端口（`usb` 为 USB OTG，`usj` 为 USB Serial/JTAG）：
 
 ```bat
 .\run.bat --mode usb --port COM5
@@ -344,13 +355,13 @@ chmod +x ./install.sh ./run.sh
 ./install.sh
 ```
 
-安装完成后启动工具：
+安装完成后启动 Console：
 
 ```bash
 ./run.sh
 ```
 
-也可以通过参数直接选择录制方式：
+也可以通过命令行参数直接指定接收方式和端口：
 
 ```bash
 ./run.sh --mode usb --port /dev/ttyACM0
@@ -380,7 +391,7 @@ python console.py --mode spi --port <PORT>
 
 ## 6. 更多说明
 
-更多快捷键可按 `h` 查看。完整的工具命令行参数见[仓库 README](https://github.com/espressif/esp-ble-tools/blob/main/components/ble_log_console/README.md)。
+更多快捷键可按 `h` 查看。完整的命令行参数说明见[仓库中文 README](../README_CN.md)。
 
 ## 附录：故障排查与注意事项
 
@@ -388,8 +399,8 @@ python console.py --mode spi --port <PORT>
 
 * [无法确定配置或接线方案](#faq-configuration)
 * [找不到或打不开端口](#faq-no-port)
-* [程序启动但没有日志](#faq-no-logs)
-* [串口监视器日志的显示与保存](#faq-console-log)
+* [Console 启动后没有日志](#faq-no-logs)
+* [普通串口日志的显示与保存](#faq-console-log)
 * [源码环境安装失败](#faq-source-setup)
 * [ESP32P4 Bridge 固件版本确认](#faq-esp32p4-version)
 * [质量报告显示“无法确认”或检查未完成](#faq-quality-check)
@@ -398,7 +409,7 @@ python console.py --mode spi --port <PORT>
 
 ### 无法确定配置或接线方案
 
-请先参照 [BLE Log 配置指南](Config-Guide-CN.md) 确认接入条件。如果接口被占用、无法接线或仍不能确定可行配置，可将现有 sdkconfig 和相关硬件信息提供给技术支持，协助评估。
+请先参照 [BLE Log 配置指南](Config-Guide-CN.md) 确认接入条件。如果接口被占用、无法接线或仍不能确定可行配置，可将现有 `sdkconfig` 和相关硬件信息提供给技术支持，协助评估。
 
 <a id="faq-no-port"></a>
 
@@ -406,16 +417,16 @@ python console.py --mode spi --port <PORT>
 
 请依次检查：
 
-- 设备连线是否正确（SPI 模式下确认两块板 GND 已共地）。
+- 设备连线是否正确（SPI 模式下确认两块板 `GND` 已共地）。
 - 设备是否已上电，且运行了已启用 BLE Log 的固件。
-- 目标端口是否被其他串口监视器或程序占用。
-- USB OTG 或 USJ 模式下，是否用数据线连接了芯片原生 USB 口，且所选端口与固件输出方式一致。USB OTG 端口需在固件启动 BLE Log 后才会出现；重新插拔后请点击 **Refresh**。
+- 目标端口是否被其他串口监视器（如 `idf.py monitor`）或程序占用。
+- USJ 或 USB OTG 模式下，是否用数据线连接了芯片原生 USB 口，且所选端口与固件输出方式一致。USB OTG 端口需在固件启动 BLE Log 后才会出现；重新插拔后请点击 **刷新（Refresh）**。
 
 <a id="windows-ports"></a>
 
 #### Windows：核对 COM 端口
 
-Windows 使用系统自带的 `usbser.sys` 驱动接收 CDC 串口数据。请在设备管理器的 **端口（COM 和 LPT）** 中确认设备的 COM 编号，并在 Console 中选择该编号（支持 COM10 及以上；即使设备描述为空也可按编号选择）。若端口可见但无法打开，请先关闭占用它的串口监视器，再点击 **Connect**。
+Windows 使用系统自带的 `usbser.sys` 驱动接收 CDC 串口数据。请在设备管理器的 **端口（COM 和 LPT）** 中确认设备的 COM 编号，并在 Console 中选择该编号（支持 COM10 及以上；即使设备描述为空也可按编号选择）。若端口可见但无法打开，请先关闭占用它的串口监视器，再点击 **连接（Connect）**。
 
 <a id="linux-ports"></a>
 
@@ -427,31 +438,31 @@ Windows 使用系统自带的 `usbser.sys` 驱动接收 CDC 串口数据。请�
 sudo usermod -aG dialout $USER
 ```
 
-执行后**注销并重新登录**，再以普通用户启动 Console。若端口仍未出现，请关闭其他占用程序，重新插拔设备并点击 **Refresh**（Console 使用系统自带 CDC 驱动，无需安装 `libusb` 或配置 Bulk 规则）。
+执行后**注销并重新登录**，再以普通用户启动 Console。若端口仍未出现，请关闭其他占用程序，重新插拔设备并点击 **刷新（Refresh）**（Console 使用系统自带 CDC 驱动，无需安装 `libusb` 或配置 Bulk 规则）。
 
 [返回选择模式和端口](#select-port)。
 
 <a id="faq-no-logs"></a>
 
-### 程序启动了，但一直没有日志。
+### Console 启动后一直没有日志
 
-先观察底部状态栏：若 `RX` 和 `Frames` 持续增加、仅日志区为空，说明数据正常接收，只是开录前未勾选对应的实时显示类别。若计数没有增加，请检查：
+先观察底部状态栏：若 `RX` 和 `Frames` 持续增加、仅日志区为空，说明数据正常接收，只是开录前未勾选对应的 **实时显示（Live display）** 类别。若计数没有增加，请检查：
 
 - 所选接收方式、端口是否与实际接线对应。
 - 设备固件是否已开启 BLE Log。
 - UART 模式下，Console 设置的波特率是否与固件一致。
-- USB OTG 或 USJ 模式下，固件是否启用了对应输出方式；USJ 还需确认没有控制台或其他功能占用该端口，详见 [USB OTG 与 USJ 模式](#usb-direct)。
+- USJ 或 USB OTG 模式下，固件是否启用了对应输出方式；USJ 还需确认没有控制台或其他功能占用该端口，详见 [USB 直连：USB OTG 与 USJ](#usb-direct)。
 - SPI Bridge 模式下，目标板固件配置的 MOSI、SCLK、CS 引脚是否与实际接线一致。
 
 <a id="faq-console-log"></a>
 
-### 串口监视器日志为什么会出现在工具里，并保存在哪里？
+### 普通串口日志为什么会出现在 Console 里，保存在哪里？
 
-请参见 [查看实时日志](#console-log-files)。
+请参见[查看实时日志](#console-log-files)与[找到并提交录制文件](#recording-files)。
 
 <a id="faq-source-setup"></a>
 
-### 源码环境安装失败。
+### 源码环境安装失败
 
 源码运行依赖本机 Python 环境、包源网络访问和系统 `PATH`。若自动安装脚本失败，请手动确认以下条件满足后，在源码目录执行 `uv sync --all-extras`，再运行启动脚本：
 
@@ -469,7 +480,7 @@ sudo usermod -aG dialout $USER
 idf.py -p <PORT> monitor
 ```
 
-> 注意：查看版本前，请先确认该串口未被 `ble_log_console` 或其他串口工具占用。
+> 注意：查看版本前，请先确认该串口未被 Console 或其他串口工具占用。
 
 <a id="faq-quality-check"></a>
 

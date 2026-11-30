@@ -4,7 +4,7 @@
 
 > **Prefer direct USB** when the board has a connector for the selected USB peripheral or exposes its D+, D−, and GND for a USB connection, and the firmware supports USB OTG or USJ. Otherwise, use SPI Bridge or UART.
 
-Download: [BLE Log Console stable release][ble-log-console] · [BLE Log Configuration Assistant stable release][ble-log-config-assistant]. For PC-side recording, see the [Console User Guide](Console-User-Guide-EN.md).
+**Recommended — launch directly from ESP-IDF:** From the root of a Bluetooth-enabled project, run `idf.py ble-log-config-assistant` (firmware setup) and `idf.py ble-log-console` (log capture) to fetch and open the latest stable tools automatically. Standalone downloads (fallback): [BLE Log Console][ble-log-console] · [BLE Log Configuration Assistant][ble-log-config-assistant]. For PC-side recording details, see the [Console User Guide](Console-User-Guide-EN.md).
 
 This guide helps determine a usable BLE Log sdkconfig and wiring setup based on the available hardware and peripheral usage. Start with the project's existing sdkconfig, determine the transport, port, GPIOs, and baud rate where applicable, then verify the setup with a trial recording. Available configuration options depend on the target chip and SDK version.
 
@@ -22,14 +22,14 @@ This guide helps determine a usable BLE Log sdkconfig and wiring setup based on 
 
 ### Simplify Setup with BLE Log Configuration Assistant (Recommended)
 
-Once you choose a peripheral, you can run an interactive wizard in your project’s **ESP-IDF terminal** instead of editing Kconfig options manually:
+Once you choose a peripheral, you can launch the interactive wizard with a single command in your project’s **ESP-IDF terminal** instead of downloading binaries or editing Kconfig options manually:
 
-1. On Windows x64 or Ubuntu x86-64, open an ESP-IDF terminal in the root of your Bluetooth-enabled project. For an unconfigured project, run `idf.py reconfigure` first to generate `sdkconfig`.
-2. Run `idf.py ble-log-config-assistant` to open the current project. If your ESP-IDF checkout lacks the command, download the assistant from the [stable release][ble-log-config-assistant], launch it from the same terminal, and select the project directory (on Linux, run `chmod +x` first).
-3. Choose your target peripheral (USB OTG / USJ / SPI Bridge / UART), review the previewed diff, and click **Apply configuration**:
+1. On Windows x64 or Ubuntu x86-64, open an ESP-IDF terminal in the root of your Bluetooth-enabled project (for an unconfigured project, run `idf.py reconfigure` once first to generate `sdkconfig`).
+2. Run `idf.py ble-log-config-assistant`—the command fetches the latest stable assistant on demand and opens the current project automatically. If your ESP-IDF checkout lacks this command, download the assistant from the [stable release][ble-log-config-assistant], launch it from the same terminal, and select your project directory (on Linux, run `chmod +x` first).
+3. Choose your target peripheral (USJ / USB OTG / SPI Bridge / UART), review the previewed diff, and click **Apply configuration**:
    - The wizard handles dependent settings automatically (enabling critical-only logs for UART, disabling the secondary console for USJ, checking duplicate SPI pins, and prompting for the TinyUSB dependency on USB OTG).
    - Before saving, it backs up the original file as `sdkconfig.bak.*` while preserving unrelated settings and comments.
-4. Build and flash the firmware as usual, connect the board, and run `idf.py ble-log-console` or open the downloaded Console executable. Continue with [Capture verification](#verification).
+4. Run `idf.py build flash`, connect the board, and run `idf.py ble-log-console` (or open the standalone Console executable) to proceed to [Capture verification](#verification).
 
 > If running the assistant is inconvenient, or if you need wiring details and exact macro references, continue to the matching section below.
 
@@ -77,7 +77,7 @@ On older ESP-IDF versions that do not automatically enable CDC or that expose se
 
 ### 1.3 Connect the Tool
 
-After building and flashing the firmware, connect the matching native USB port with a data cable. In BLE Log Console, select **USB**, then pick the port labeled **USJ** or **USB OTG**.
+After building and flashing the firmware, connect the matching native USB port with a data cable, run `idf.py ble-log-console` (or open the standalone Console executable), select **USB**, and pick the port labeled **USJ** or **USB OTG**.
 
 **Next: [Capture verification](#verification).**
 
@@ -117,7 +117,7 @@ These Bridge pins apply to the matching ESP32P4 Bridge firmware. Confirm compati
 
 ### 2.3 Connect the Tool
 
-After building and flashing the firmware, select **SPI Bridge** in the PC tool. For Bridge preparation, see the [Console User Guide](Console-User-Guide-EN.md#3-spi-bridge-mode).
+After building and flashing the firmware, run `idf.py ble-log-console` (or open the standalone Console executable) and select **SPI Bridge**. For Bridge preparation, see the [Console User Guide](Console-User-Guide-EN.md#3-spi-bridge-mode).
 
 **Next: [Capture verification](#verification).**
 
@@ -168,7 +168,7 @@ BLE Log recommends starting with `3000000` to accommodate more logs. Check the *
 
 ### 3.3 Connect the Tool
 
-After building and flashing the firmware, close serial monitors using the port. In BLE Log Console, select **UART** and the corresponding port, using the same baud rate as the firmware. Repeat the trial recording after changing the rate.
+After building and flashing the firmware, close serial monitors using the port, run `idf.py ble-log-console` (or open the standalone Console executable), and select **UART** with the matching port and baud rate. Repeat the trial recording after changing the baud rate.
 
 **Next: [Capture verification](#verification).**
 

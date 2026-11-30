@@ -4,30 +4,39 @@
 
 BLE Log Console is a PC tool for receiving, displaying, and saving ESP BLE logs in real time.
 
-**We recommend direct USB** when the board exposes native USB and the firmware supports USB OTG or USJ. A single data cable connects the target to the computer.
+> **Recommended — launch directly from ESP-IDF:** From the root of a Bluetooth-enabled project in an ESP-IDF terminal, you can configure firmware and record logs without manually hunting down release downloads (each command checks and fetches the latest stable binary automatically):
+> ```bash
+> idf.py ble-log-config-assistant   # 1. Guided firmware setup for BLE Log (backs up sdkconfig)
+> idf.py build flash                # 2. Build and flash the firmware
+> idf.py ble-log-console            # 3. Launch BLE Log Console to record logs
+> ```
+
+**For hardware wiring, prefer direct USB** when the board exposes native USB and the firmware supports USJ or USB OTG—a single USB data cable connects the target straight to your PC.
 
 | Connection | What to select |
 | --- | --- |
-| Direct USB | Select **USB**, then **USB OTG** (firmware TinyUSB CDC) or **USJ** (built-in USB Serial/JTAG). No baud rate is required. |
+| Direct USB | Select **USB**, then **USJ** (built-in USB Serial/JTAG, preferred) or **USB OTG** (firmware TinyUSB CDC). No baud rate is required. |
 | SPI Bridge | Connect the target’s SPI signals to a separate Bridge. Select **SPI Bridge** and its port. |
 | UART | Select **UART**, the adapter port, and the baud rate configured in firmware. |
+
+## Launch from ESP-IDF (Recommended)
+
+On **Windows x64** or **Ubuntu x86-64**, open an ESP-IDF terminal in the root of a Bluetooth-enabled project and run:
+
+| Scenario | Command | What it does |
+| --- | --- | --- |
+| Configure BLE Log output in firmware | `idf.py ble-log-config-assistant` | Opens the current project and validates pins, dependencies, and Kconfig options |
+| Record logs from a flashed device | `idf.py ble-log-console` | Opens the interactive log capture and review interface |
+
+Each command checks the online stable release, downloads or updates the binary in the project root when needed, and launches the tool automatically.
+
+**Standalone download (fallback):** On a capture-only PC without ESP-IDF installed, or if your ESP-IDF checkout does not yet include these subcommands, download the standalone executables directly: [BLE Log Configuration Assistant](https://github.com/espressif/esp-ble-tools/releases/tag/ble_log_config_assistant_stable) · [BLE Log Console](https://github.com/espressif/esp-ble-tools/releases/tag/ble_log_console_stable).
 
 ## Supported Platforms
 
 - Windows (`x86_64`)
 - Linux (`x86_64`)
 - macOS (`x86_64`, `arm64`, run from source)
-
-## Launch from ESP-IDF
-
-On Windows x64 or Ubuntu x86-64, open an ESP-IDF terminal in the root of a Bluetooth-enabled project. Run the command for your task.
-
-| Task | Command |
-| --- | --- |
-| Configure BLE Log output in the firmware | `idf.py ble-log-config-assistant` |
-| Record logs from a flashed device | `idf.py ble-log-console` |
-
-Each command checks the stable release online, downloads it to the project root if needed, and starts the tool. If your ESP-IDF checkout lacks these commands, download the [Configuration Assistant](https://github.com/espressif/esp-ble-tools/releases/tag/ble_log_config_assistant_stable) or [Console](https://github.com/espressif/esp-ble-tools/releases/tag/ble_log_console_stable) directly.
 
 ## Guides
 
@@ -85,8 +94,8 @@ The main files and directories are:
 | `logs/` | Default log save directory, created automatically after running |
 
 > Notes:
-> - For normal use, the packaged executable is recommended.
-> - Source startup is mainly intended for local debugging, temporary logic changes, or new feature verification.
+> - For everyday log capture, launch the tool via `idf.py ble-log-console` or the standalone packaged executable.
+> - Running from source is intended for local debugging, temporary logic changes, new feature verification, or macOS environments.
 
 ### Use the Source
 
